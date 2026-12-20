@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akkshar · projects</title>
+<meta name="description" content="LLM serving and CUDA kernels on an 8 GB laptop GPU, real-time Linux latency on a Raspberry Pi 5, and a logic analyser that runs in the browser.">
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --fg: #1c1c1c; --muted: #5d5d5d; --bg: #ffffff; --link: #0b57d0; --rule: #e2e2e2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e4e4e4; --muted: #a3a3a3; --bg: #141414; --link: #8ab4f8; --rule: #2e2e2e; }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; overflow-wrap: break-word; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .6rem; }
+  header p { margin: 0; }
+  h2 { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+       margin: 3rem 0 0; padding-bottom: .4rem; border-bottom: 1px solid var(--rule); }
+  article { margin-top: 1.9rem; }
+  h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .1rem; }
+  .stack { color: var(--muted); font-size: .9rem; margin: 0 0 .55rem; }
+  p { margin: 0 0 .6rem; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  .links { font-size: .95rem; }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Akkshar</h1>
+  <p>I measure how fast things run on real hardware, and why: LLM serving and CUDA kernels on an 8&nbsp;GB laptop
+  GPU, real-time Linux latency on a Raspberry Pi 5, and a logic analyser that runs in the browser. Each entry below
+  links to its method and numbers.</p>
+</header>
+
+<main>
+
+<h2>GPU performance</h2>
+
+<article>
+  <h3><a href="https://akkshar.github.io/serving-worklog/">Serving on 8&nbsp;GB: vLLM vs SGLang</a></h3>
+  <p class="stack">vLLM 0.34.0 · SGLang 1.0.0 · Qwen3 and Qwen2.5 models · RTX 3070 Ti Laptop (8&nbsp;GB), WSL2</p>
+  <p>Which serving stack gives more useful throughput at a stated latency target on one 8&nbsp;GB laptop GPU? After
+  170 runs over eight days (132 valid), under a protocol frozen before any data, the answer is mostly a tie. At batch
+  1 both decode the small model at 84–87% of the card's memory-bandwidth ceiling, output throughput shows no clear
+  difference at 25 of 28 points of a concurrency sweep, the one clear gap in peak goodput is vLLM's 1.30× on
+  small-model chat, and the fixed KV cache sets the limit more than the choice of stack does.</p>
+  <p class="links">
+    <a href="https://akkshar.github.io/serving-worklog/">Write-up</a> ·
+    <a href="https://github.com/Akkshar/serving-worklog">Repo, raw data and scripts</a> ·
+    <a href="https://github.com/Akkshar/serving-worklog/blob/master/PROTOCOL.md">Protocol</a>
+  </p>
+</article>
+
+<article>
+  <h3><a href="https://github.com/Akkshar/gpu-qsim">gpu-qsim</a></h3>
+  <p class="stack">C++20 · CUDA · WebGPU · Python bindings · RTX 3070 Ti Laptop</p>
+  <p>A state-vector quantum circuit simulator written from scratch and optimised with Nsight Compute: 1-qubit
+  gates and dense 2–4-qubit blocks run at 95–100% of the measured 358&nbsp;GB/s memory bandwidth at most target
+  positions. At 28 qubits in single precision, with gate fusion, it is faster than Qiskit Aer's GPU backend
+  (cuStateVec with Aer's own fusion) on 3 of 4 benchmark circuits, by 1.13–3.0×, and 1.10× slower on QAOA. Without
+  fusion it is within 2% of NVIDIA cuStateVec. A browser version ports the kernels and gate fusion to WebGPU, with a
+  CPU fallback.</p>
+  <p class="links">
+    <a href="https://akkshar.github.io/gpu-qsim/">Run it in the browser</a> ·
+    <a href="https://github.com/Akkshar/gpu-qsim">Repo</a> ·
+    <a href="https://github.com/Akkshar/gpu-qsim/blob/main/BENCH.md">Benchmark log, including what didn't work</a>
+  </p>
+</article>
+
+<article>
+  <h3><a href="https://www.gpumode.com/leaderboard/784">GPU MODE KernelBot: vectorsum_v3</a></h3>
+  <p class="stack">CUDA · NVIDIA A100, on GPU MODE's hardware</p>
+  <p>A ranked leaderboard entry for a float32 vector-sum kernel: a public geomean of 144.2&nbsp;µs on A100
+  (submission 986416).</p>
+  <p class="links">
+    <a href="https://www.gpumode.com/leaderboard/784">Leaderboard</a>
+  </p>
+</article>
+
+<h2>Embedded and real-time Linux</h2>
+
+<article>
+  <h3><a href="https://akkshar.github.io/jitterboard/">jitterboard</a></h3>
+  <p class="stack">Rust · static site · ftrace · Raspberry Pi 5 and an x86 laptop</p>
+  <p>A public scoreboard of worst-case Linux scheduling latency on real boards and kernels, and jitterprobe,
+  the cyclictest-style Rust probe that measures it, checked against cyclictest 2.50 on the same boots. In one
+  boot a Raspberry Pi 5 on a PREEMPT kernel stalled a CPU for about 7.2&nbsp;ms, 55 times a minute; the cause was
+  Wi-Fi driver error lines printed to the 115200-baud serial console with interrupts off. A ten-line brcmfmac
+  patch took the worst case from 7.17&nbsp;ms to 53&nbsp;µs, and the fix is now merged into
+  <a href="https://github.com/raspberrypi/linux/pull/7824">Raspberry Pi's kernel tree</a>.</p>
+  <p class="links">
+    <a href="https://akkshar.github.io/jitterboard/">Scoreboard</a> ·
+    <a href="https://github.com/Akkshar/jitterboard">Repo</a> ·
+    <a href="https://github.com/Akkshar/jitterboard/releases/tag/v0.3.2">jitterprobe v0.3.2</a> ·
+    <a href="https://github.com/raspberrypi/linux/pull/7824">Kernel pull request</a> ·
+    Write-ups: <a href="https://github.com/Akkshar/jitterboard/blob/main/docs/one-boot-in-eight.md">the hunt</a>,
+    <a href="https://github.com/Akkshar/jitterboard/blob/main/docs/serial-console-stall.md">the cause</a>
+  </p>
+</article>
+
+<article>
+  <h3><a href="https://akkshar.github.io/webla/">webla</a></h3>
+  <p class="stack">Rust → WebAssembly · WebUSB · plain ES modules · FX2-based analysers</p>
+  <p>A logic analyser that runs in the browser: plug in a cheap FX2-based analyser, open the page in Chrome or
+  Edge, and decode UART, I²C, SPI, 1-Wire, WS2812 and CAN, with nothing to install and nothing leaving the tab.
+  The same driver code streams 24&nbsp;MHz cleanly on Linux (through node-usb) but tops out at 6&nbsp;MHz on Windows, on
+  the same laptop, USB port and analyser, so the ceiling is in WinUSB, not the analyser or the JavaScript.</p>
+  <p class="links">
+    <a href="https://akkshar.github.io/webla/">Open it</a> ·
+    <a href="https://akkshar.github.io/webla/?demo">Demo capture</a> ·
+    <a href="https://github.com/Akkshar/webla">Repo</a> ·
+    <a href="https://github.com/Akkshar/webla/blob/main/docs/windows-6mhz-ceiling.md">Write-up: the 6&nbsp;MHz ceiling on Windows</a>
+  </p>
+</article>
+
+</main>
+
+<footer>
+  <p>Code: <a href="https://github.com/Akkshar">github.com/Akkshar</a>. Last updated 20 December 2026.</p>
+</footer>
+
+</body>
+</html>
